@@ -1,7 +1,8 @@
-#include "processor.h"
-#include "controller.h"
 #include "cids.h"
 #include "version.h"
+
+#include "vst_processor/processor.h"
+#include "vst_controller/controller.h"
 
 #include "public.sdk/source/main/pluginfactory.h"
 

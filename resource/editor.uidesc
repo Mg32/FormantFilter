@@ -1,17 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <vstgui-ui-description version="1">
-	<fonts>
-	</fonts>
+	<fonts/>
 	<colors>
+		<color name="Panel" rgba="#0b1015ff"/>
+		<color name="PanelLine" rgba="#25313aff"/>
+		<color name="Text" rgba="#e2e8f0ff"/>
+		<color name="SubText" rgba="#9aa3afff"/>
+		<color name="EditBack" rgba="#0c1117ff"/>
+		<color name="Accent" rgba="#f4b436ff"/>
 	</colors>
-	<template background-color="~ BlackCColor" background-color-draw-style="filled and stroked" class="CViewContainer" mouse-enabled="true" name="view" opacity="1" origin="0, 0" size="300, 300" transparent="false" wants-focus="false"/>
+	<template background-color="Panel" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" opacity="1" origin="0, 0" size="940, 520" transparent="false" wants-focus="false">
+		<view class="CView" custom-view-name="FormantXYPad" mouse-enabled="true" opacity="1" origin="24, 24" size="300, 238" transparent="false"/>
+		<view class="CView" custom-view-name="FormantSpectrum" mouse-enabled="true" opacity="1" origin="350, 24" size="566, 238" transparent="false"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="34, 292" size="130, 22" style-no-frame="true" text-alignment="right" title="Vocal Tract Length" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="VocalTractLength" default-value="0.4090909091" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="184, 286" size="72, 30" text-alignment="center" title="17.00" transparent="false" value-precision="2" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CTextLabel" font="~ NormalFont" font-color="SubText" frame-color="Panel" mouse-enabled="false" opacity="1" origin="270, 292" size="32, 22" style-no-frame="true" title="cm" transparent="true"/>
+		<view class="CView" custom-view-name="VocalTractLengthSlider" mouse-enabled="true" opacity="1" origin="324, 291" size="160, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="34, 334" size="130, 22" style-no-frame="true" text-alignment="right" title="F1 Shift" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="F1Shift" default-value="0.2857142857" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="184, 328" size="72, 30" text-alignment="center" title="1.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="F1Frequency" mouse-enabled="false" opacity="1" origin="270, 334" size="58, 22" transparent="true"/>
+		<view class="CView" custom-view-name="F1ShiftSlider" mouse-enabled="true" opacity="1" origin="324, 333" size="160, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="34, 376" size="130, 22" style-no-frame="true" text-alignment="right" title="F2 Shift" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="F2Shift" default-value="0.2857142857" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="184, 370" size="72, 30" text-alignment="center" title="1.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="F2Frequency" mouse-enabled="false" opacity="1" origin="270, 376" size="58, 22" transparent="true"/>
+		<view class="CView" custom-view-name="F2ShiftSlider" mouse-enabled="true" opacity="1" origin="324, 375" size="160, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="34, 418" size="130, 22" style-no-frame="true" text-alignment="right" title="F3 Shift" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="F3Shift" default-value="0.2857142857" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="184, 412" size="72, 30" text-alignment="center" title="1.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="F3Frequency" mouse-enabled="false" opacity="1" origin="270, 418" size="58, 22" transparent="true"/>
+		<view class="CView" custom-view-name="F3ShiftSlider" mouse-enabled="true" opacity="1" origin="324, 417" size="160, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="34, 460" size="130, 22" style-no-frame="true" text-alignment="right" title="F4 Shift" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="F4Shift" default-value="0.2857142857" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="184, 454" size="72, 30" text-alignment="center" title="1.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="F4Frequency" mouse-enabled="false" opacity="1" origin="270, 460" size="58, 22" transparent="true"/>
+		<view class="CView" custom-view-name="F4ShiftSlider" mouse-enabled="true" opacity="1" origin="324, 459" size="160, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="486, 292" size="134, 22" style-no-frame="true" text-alignment="right" title="Notch Shift" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="NotchShift" default-value="0.5" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="640, 286" size="72, 30" text-alignment="center" title="6.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="NotchFrequency" mouse-enabled="false" opacity="1" origin="722, 292" size="58, 22" transparent="true"/>
+		<view class="CView" custom-view-name="NotchShiftSlider" mouse-enabled="true" opacity="1" origin="790, 291" size="126, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="486, 334" size="134, 22" style-no-frame="true" text-alignment="right" title="Noise Crossover" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="NoiseCrossover" default-value="0.4545454545" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="640, 328" size="72, 30" text-alignment="center" title="6000" transparent="false" value-precision="1" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="NoiseCrossoverSlider" mouse-enabled="true" opacity="1" origin="790, 333" size="126, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="486, 376" size="134, 22" style-no-frame="true" text-alignment="right" title="Noise Amount" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="NoiseAmount" default-value="0.0" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="640, 370" size="72, 30" text-alignment="center" title="0.0" transparent="false" value-precision="3" wants-focus="true" wheel-inc-value="0.01"/>
+		<view class="CView" custom-view-name="NoiseAmountSlider" mouse-enabled="true" opacity="1" origin="790, 375" size="126, 22" transparent="true"/>
+
+		<view class="CTextLabel" font="~ NormalFontBig" font-color="Text" frame-color="Panel" mouse-enabled="false" opacity="1" origin="486, 418" size="134, 22" style-no-frame="true" text-alignment="right" title="BW Min" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="BWMin" default-value="0.2105263158" font="~ NormalFontBig" font-color="Text" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="1" origin="640, 412" size="72, 30" text-alignment="center" title="50" transparent="false" value-precision="1" wants-focus="true" wheel-inc-value="0.01"/>
+
+		<view class="CTextLabel" font="~ NormalFontSmall" font-color="SubText" frame-color="Panel" mouse-enabled="false" opacity="0.62" origin="486, 460" size="134, 18" style-no-frame="true" text-alignment="right" title="BW Peak / Broad" transparent="true"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="QPeakFreq" default-value="0.2405063291" font="~ NormalFontSmall" font-color="SubText" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="0.62" origin="640, 456" size="126, 22" text-alignment="center" title="2000" transparent="false" value-precision="1" wants-focus="true" wheel-inc-value="0.01"/>
+		<view back-color="EditBack" class="CTextEdit" control-tag="QBroadFreq" default-value="0.4285714286" font="~ NormalFontSmall" font-color="SubText" frame-color="PanelLine" frame-width="1" immediate-text-change="false" max-value="1" min-value="0" mouse-enabled="true" opacity="0.62" origin="790, 456" size="126, 22" text-alignment="center" title="40000" transparent="false" value-precision="1" wants-focus="true" wheel-inc-value="0.01"/>
+	</template>
+	<control-tags>
+		<control-tag name="VocalTractLength" tag="0"/>
+		<control-tag name="F1Shift" tag="1"/>
+		<control-tag name="F2Shift" tag="2"/>
+		<control-tag name="F3Shift" tag="3"/>
+		<control-tag name="F4Shift" tag="4"/>
+		<control-tag name="NotchShift" tag="5"/>
+		<control-tag name="NoiseCrossover" tag="6"/>
+		<control-tag name="NoiseAmount" tag="7"/>
+		<control-tag name="QPeakFreq" tag="8"/>
+		<control-tag name="QBroadFreq" tag="9"/>
+		<control-tag name="BWMin" tag="10"/>
+	</control-tags>
+	<bitmaps/>
 	<custom>
 		<attributes name="FocusDrawing"/>
-		<attributes Grids="1x 1,5x 5,10x 10,12x 12,15x 15" name="UIGridController"/>
-		<attributes SelectedTemplate="view" name="UITemplateController"/>
-		<attributes EditViewScale="1" EditorSize="0, 0, 500, 545" SplitViewSize_0_0="0.7495183044315992804129678006574977189302" SplitViewSize_0_1="0.2119460500963391003104163701209472492337" SplitViewSize_1_0="0.4797687861271676124097496085596503689885" SplitViewSize_1_1="0.5105973025048169411377330106915906071663" SplitViewSize_2_0="0.6400000000000000133226762955018784850836" SplitViewSize_2_1="0.3499999999999999777955395074968691915274" TabSwitchValue="0" Version="1" name="UIEditController"/>
-		<attributes name="UIAttributesController"/>
-		<attributes SelectedRow="7" name="UIViewCreatorDataSource"/>
 	</custom>
-	<bitmaps/>
 </vstgui-ui-description>

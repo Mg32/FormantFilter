@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../dsp/dsp.h"
+
 #include "public.sdk/source/vst/vstaudioeffect.h"
 
 namespace AudioPlugin {
@@ -50,6 +52,8 @@ public:
 
   //------------------------------------------------------------------------
 protected:
+  FormantParameters params;
+  DSP dsp;
 };
 
 //------------------------------------------------------------------------

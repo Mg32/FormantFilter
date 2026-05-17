@@ -26,11 +26,18 @@ smtg_enable_vst3_sdk()
 smtg_add_vst3plugin(formantfilter
     source/version.h
     source/cids.h
-    source/processor.h
-    source/processor.cpp
-    source/controller.h
-    source/controller.cpp
     source/entry.cpp
+    source/dsp/dsp.h
+    source/dsp/dsp.cpp
+    source/dsp/formant_model.h
+    source/dsp/formant_model.cpp
+    source/dsp/parameters.h
+    source/gui/formant_views.h
+    source/gui/formant_views.cpp
+    source/vst_processor/processor.h
+    source/vst_processor/processor.cpp
+    source/vst_controller/controller.h
+    source/vst_controller/controller.cpp
 )
 
 #- VSTGUI Wanted ----

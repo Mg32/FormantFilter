@@ -1,8 +1,13 @@
 #include "processor.h"
-#include "cids.h"
+#include "../cids.h"
+
+#include "../dsp/parameters.h"
 
 #include "base/source/fstreamer.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
+
+#include <algorithm>
+#include <cstring>
 
 using namespace Steinberg;
 
@@ -51,6 +56,8 @@ tresult PLUGIN_API FormantFilterProcessor::terminate() {
 //------------------------------------------------------------------------
 tresult PLUGIN_API FormantFilterProcessor::setActive(TBool state) {
   //--- called when the Plug-in is enable/disable (On/Off) -----
+  if (state)
+    dsp.reset();
   return AudioEffect::setActive(state);
 }
 
@@ -58,46 +65,72 @@ tresult PLUGIN_API FormantFilterProcessor::setActive(TBool state) {
 tresult PLUGIN_API FormantFilterProcessor::process(Vst::ProcessData &data) {
   //--- First : Read inputs parameter changes-----------
 
-  /*if (data.inputParameterChanges)
-  {
-          int32 numParamsChanged = data.inputParameterChanges->getParameterCount
-  (); for (int32 index = 0; index < numParamsChanged; index++)
-          {
-                  if (auto* paramQueue =
-  data.inputParameterChanges->getParameterData (index))
-                  {
-                          Vst::ParamValue value;
-                          int32 sampleOffset;
-                          int32 numPoints = paramQueue->getPointCount ();
-                          switch (paramQueue->getParameterId ())
-                          {
-                          }
-                  }
+  if (data.inputParameterChanges) {
+    const int32 numParamsChanged =
+        data.inputParameterChanges->getParameterCount();
+    for (int32 index = 0; index < numParamsChanged; index++) {
+      if (auto *paramQueue =
+              data.inputParameterChanges->getParameterData(index)) {
+        Vst::ParamValue value = 0.0;
+        int32 sampleOffset = 0;
+        const int32 numPoints = paramQueue->getPointCount();
+        bool hasValue = false;
+        for (int32 point = 0; point < numPoints; ++point) {
+          if (paramQueue->getPoint(point, sampleOffset, value) == kResultTrue) {
+            hasValue = true;
           }
-  }*/
-
-  //--- Here you have to implement your processing
+        }
+        if (hasValue)
+          setNormalizedParameter(params, paramQueue->getParameterId(), value);
+      }
+    }
+    dsp.updateParameters(params);
+  }
 
   if (data.numSamples > 0) {
-    //--- ------------------------------------------
-    // here as example a default implementation where we try to copy the inputs
-    // to the outputs: if less input than outputs then clear outputs
-    //--- ------------------------------------------
-
     int32 minBus = std::min(data.numInputs, data.numOutputs);
     for (int32 i = 0; i < minBus; i++) {
       int32 minChan =
           std::min(data.inputs[i].numChannels, data.outputs[i].numChannels);
-      for (int32 c = 0; c < minChan; c++) {
-        // do not need to be copied if the buffers are the same
-        if (data.outputs[i].channelBuffers32[c] !=
-            data.inputs[i].channelBuffers32[c]) {
-          memcpy(data.outputs[i].channelBuffers32[c],
-                 data.inputs[i].channelBuffers32[c],
-                 data.numSamples * sizeof(Vst::Sample32));
+      data.outputs[i].silenceFlags = 0;
+      int32 c = 0;
+      if (minChan >= 2) {
+        const auto *leftInput = data.inputs[i].channelBuffers32[0];
+        const auto *rightInput = data.inputs[i].channelBuffers32[1];
+        auto *leftOutput = data.outputs[i].channelBuffers32[0];
+        auto *rightOutput = data.outputs[i].channelBuffers32[1];
+        if (leftInput && rightInput && leftOutput && rightOutput) {
+          for (int32 sample = 0; sample < data.numSamples; ++sample) {
+            dsp.processStereoSample(leftInput[sample], rightInput[sample],
+                                    leftOutput[sample], rightOutput[sample]);
+          }
+          c = 2;
         }
       }
-      data.outputs[i].silenceFlags = data.inputs[i].silenceFlags;
+
+      for (; c < minChan; c++) {
+        const auto *input = data.inputs[i].channelBuffers32[c];
+        auto *output = data.outputs[i].channelBuffers32[c];
+        if (!input || !output)
+          continue;
+        for (int32 sample = 0; sample < data.numSamples; ++sample)
+          output[sample] = dsp.processSample(input[sample], c);
+      }
+
+      for (int32 c = 0; c < minChan; c++) {
+        const auto *output = data.outputs[i].channelBuffers32[c];
+        if (!output)
+          continue;
+        bool silent = true;
+        for (int32 sample = 0; sample < data.numSamples; ++sample) {
+          if (output[sample] != 0.0f) {
+            silent = false;
+            break;
+          }
+        }
+        if (silent)
+          data.outputs[i].silenceFlags |= ((uint64)1 << c);
+      }
 
       // clear the remaining output buffers
       for (int32 c = minChan; c < data.outputs[i].numChannels; c++) {
@@ -129,7 +162,10 @@ tresult PLUGIN_API FormantFilterProcessor::process(Vst::ProcessData &data) {
 tresult PLUGIN_API
 FormantFilterProcessor::setupProcessing(Vst::ProcessSetup &newSetup) {
   //--- called before any processing ----
-  return AudioEffect::setupProcessing(newSetup);
+  const auto result = AudioEffect::setupProcessing(newSetup);
+  if (result == kResultOk)
+    dsp.setup(newSetup.sampleRate, 2);
+  return result;
 }
 
 //------------------------------------------------------------------------
@@ -149,7 +185,17 @@ FormantFilterProcessor::canProcessSampleSize(int32 symbolicSampleSize) {
 //------------------------------------------------------------------------
 tresult PLUGIN_API FormantFilterProcessor::setState(IBStream *state) {
   // called when we load a preset, the model has to be reloaded
+  if (!state)
+    return kResultFalse;
+
   IBStreamer streamer(state, kLittleEndian);
+  for (const auto &spec : parameterSpecs()) {
+    double value = spec.defaultPlain;
+    if (!streamer.readDouble(value))
+      return kResultFalse;
+    setPlainParameter(params, spec.id, value);
+  }
+  dsp.updateParameters(params);
 
   return kResultOk;
 }
@@ -157,7 +203,14 @@ tresult PLUGIN_API FormantFilterProcessor::setState(IBStream *state) {
 //------------------------------------------------------------------------
 tresult PLUGIN_API FormantFilterProcessor::getState(IBStream *state) {
   // here we need to save the model
+  if (!state)
+    return kResultFalse;
+
   IBStreamer streamer(state, kLittleEndian);
+  for (const auto &spec : parameterSpecs()) {
+    if (!streamer.writeDouble(plainParameterRef(params, spec.id)))
+      return kResultFalse;
+  }
 
   return kResultOk;
 }
