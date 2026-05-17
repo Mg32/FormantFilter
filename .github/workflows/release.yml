@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            preset: windows-x64
+            generator: Visual Studio 17 2022
+            arch: x64
+            package: formantfilter-windows-x64
+          - name: Windows x86
+            os: windows-latest
+            preset: windows-x86
+            generator: Visual Studio 17 2022
+            arch: Win32
+            package: formantfilter-windows-x86
+          - name: macOS
+            os: macos-13
+            preset: macos
+            generator: Unix Makefiles
+            arch: ""
+            osx_arch: x86_64
+            package: formantfilter-macos
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout VST3 SDK
+        uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3sdk
+          path: vst3sdk
+          submodules: recursive
+
+      - name: Configure Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >
+          cmake -S . -B build/${{ matrix.preset }}
+          -G "${{ matrix.generator }}"
+          -A ${{ matrix.arch }}
+          -DSMTG_CREATE_PLUGIN_LINK=OFF
+          -DSMTG_ENABLE_VSTGUI_SUPPORT=ON
+          -Dvst3sdk_SOURCE_DIR="${{ github.workspace }}/vst3sdk"
+
+      - name: Configure macOS
+        if: runner.os == 'macOS'
+        shell: pwsh
+        run: >
+          cmake -S . -B build/${{ matrix.preset }}
+          -G "${{ matrix.generator }}"
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="${{ matrix.osx_arch }}"
+          -DSMTG_CREATE_PLUGIN_LINK=OFF
+          -DSMTG_ENABLE_VSTGUI_SUPPORT=ON
+          -Dvst3sdk_SOURCE_DIR="${{ github.workspace }}/vst3sdk"
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build/${{ matrix.preset }} --config Release
+
+      - name: Package
+        shell: pwsh
+        run: >
+          ./.github/scripts/package-vst3.ps1
+          -BuildDir build/${{ matrix.preset }}
+          -PackageName ${{ matrix.package }}
+          -OutDir dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.package }}
+          path: dist/${{ matrix.package }}.zip
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.package }}.zip
