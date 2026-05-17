@@ -29,12 +29,12 @@ jobs:
             arch: Win32
             package: formantfilter-windows-x86
           - name: macOS
-            os: macos-13
+            os: macos-15-intel
             preset: macos
             generator: Unix Makefiles
             arch: ""
-            osx_arch: x86_64
-            package: formantfilter-macos
+            osx_arch: "x86_64;arm64"
+            package: formantfilter-macos-universal
 
     steps:
       - name: Checkout
